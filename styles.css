@@ -622,11 +622,46 @@ input:focus-visible {
     outline-offset: 2px;
 }
 
+.edit-preset {
+    margin: 0 0 14px;
+    padding: 8px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 500;
+}
+
+.edit-preset:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+}
+
 .footer {
     margin-top: 36px;
     color: var(--faint);
     font-size: 0.84rem;
     text-align: center;
+}
+
+.footer p {
+    margin: 0;
+}
+
+.counter {
+    margin-top: 14px;
+}
+
+.counter a {
+    color: inherit;
+}
+
+.counter img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 6px;
 }
 
 @media (min-width: 881px) {
