@@ -27,6 +27,7 @@
     const copyButton = document.getElementById("copy-build");
 
     let selectedQuest = quests[0].id;
+    let customOrigin = "";
     let copyTimer = 0;
 
     function el(tag, className, text) {
@@ -300,7 +301,12 @@
         questBody.replaceChildren();
         const values = questValues[selectedQuest];
         if (selectedQuest !== "custom") {
-            questBody.appendChild(el("p", "note", "Bônus fixo desta quest. Em Personalizada, você edita os valores."));
+            questBody.appendChild(el("p", "note", "Bônus fixo desta quest. Editar abre a opção Personalizada com estes números."));
+            const edit = el("button", "edit-preset", "Editar");
+            edit.type = "button";
+            edit.title = "Copia estes valores para Personalizada, onde você pode alterar.";
+            edit.addEventListener("click", function () { editPreset(selectedQuest); });
+            questBody.appendChild(edit);
             const present = atributos.filter(function (atributo) { return values[atributo.id]; });
             const absent = atributos.filter(function (atributo) { return !values[atributo.id]; });
             if (!present.length) {
@@ -322,7 +328,10 @@
             return;
         }
 
-        questBody.appendChild(el("p", "note", "Estes bônus entram na soma. Só valem na opção Personalizada."));
+        const customNote = customOrigin
+            ? "Baseada na quest " + customOrigin + ". Os números abaixo são os padrão e podem ser alterados."
+            : "Estes bônus entram na soma. Só valem na opção Personalizada.";
+        questBody.appendChild(el("p", "note", customNote));
         const form = el("div", "quest-form");
         atributos.forEach(function (atributo) {
             const label = el("label");
@@ -347,6 +356,21 @@
             form.appendChild(label);
         });
         questBody.appendChild(form);
+    }
+
+    function editPreset(id) {
+        const source = questValues[id];
+        if (!source || id === "custom") return;
+        const copy = {};
+        atributos.forEach(function (atributo) {
+            copy[atributo.id] = source[atributo.id] || 0;
+        });
+        questValues.custom = copy;
+        const quest = quests.find(function (item) { return item.id === id; });
+        customOrigin = quest ? quest.label : id;
+        selectQuest("custom");
+        const first = document.querySelector("[data-quest-field]");
+        if (first) first.focus();
     }
 
     function selectQuest(id) {
@@ -430,7 +454,8 @@
                 nivel: nivelInput.value,
                 quest: selectedQuest,
                 perc: perc,
-                custom: questValues.custom
+                custom: questValues.custom,
+                customOrigin: customOrigin
             };
             localStorage.setItem(config.storageKey, JSON.stringify(state));
         } catch (error) {
@@ -447,6 +472,7 @@
             if (state.custom && typeof state.custom === "object") {
                 questValues.custom = { ...questValues.custom, ...state.custom };
             }
+            if (typeof state.customOrigin === "string") customOrigin = state.customOrigin;
             if (state.perc && typeof state.perc === "object") {
                 Object.entries(state.perc).forEach(function (entry) {
                     const input = document.querySelector('[data-percent="' + entry[0] + '"]');
